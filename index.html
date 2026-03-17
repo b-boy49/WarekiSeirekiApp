@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>生年月日早見表 | 和暦・西暦変換</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="scene scene--sunrise" aria-hidden="true">
+      <div class="sunrise__sun"></div>
+      <div class="sunrise__mountain"></div>
+      <div class="sunrise__mountain-cap"></div>
+    </div>
+    <div class="scene scene--crane crane--left" aria-hidden="true">
+      <span class="crane__wing crane__wing--top"></span>
+      <span class="crane__wing crane__wing--bottom"></span>
+      <span class="crane__body"></span>
+    </div>
+    <div class="scene scene--crane crane--right" aria-hidden="true">
+      <span class="crane__wing crane__wing--top"></span>
+      <span class="crane__wing crane__wing--bottom"></span>
+      <span class="crane__body"></span>
+    </div>
+    <div class="scene scene--petals" aria-hidden="true">
+      <span class="petal petal--1"></span>
+      <span class="petal petal--2"></span>
+      <span class="petal petal--3"></span>
+      <span class="petal petal--4"></span>
+      <span class="petal petal--5"></span>
+      <span class="petal petal--6"></span>
+      <span class="petal petal--7"></span>
+      <span class="petal petal--8"></span>
+      <span class="petal petal--9"></span>
+      <span class="petal petal--10"></span>
+      <span class="petal petal--11"></span>
+      <span class="petal petal--12"></span>
+    </div>
+    <div class="scene scene--waves" aria-hidden="true">
+      <div class="summer-sun"></div>
+      <span class="cicada cicada--1"></span>
+      <span class="cicada cicada--2"></span>
+      <span class="cicada cicada--3"></span>
+      <span class="wave wave--1"></span>
+      <span class="wave wave--2"></span>
+      <span class="wave wave--3"></span>
+    </div>
+    <div class="scene scene--leaves" aria-hidden="true">
+      <span class="leaf leaf--1"></span>
+      <span class="leaf leaf--2"></span>
+      <span class="leaf leaf--3"></span>
+      <span class="leaf leaf--4"></span>
+      <span class="leaf leaf--5"></span>
+      <span class="leaf leaf--6"></span>
+      <span class="leaf leaf--7"></span>
+      <span class="leaf leaf--8"></span>
+    </div>
+    <div class="scene scene--snow" aria-hidden="true">
+      <span class="snowflake snowflake--1"></span>
+      <span class="snowflake snowflake--2"></span>
+      <span class="snowflake snowflake--3"></span>
+      <span class="snowflake snowflake--4"></span>
+      <span class="snowflake snowflake--5"></span>
+      <span class="snowflake snowflake--6"></span>
+      <span class="snowflake snowflake--7"></span>
+      <span class="snowflake snowflake--8"></span>
+    </div>
+
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero__copy">
+          <h1 class="hero__title-brush">生年月日早見表</h1>
+          <p class="hero__lead">
+            和暦と西暦の変換、元号の期間確認、早見表からの詳細ページ移動ができて履歴書等に便利 自分の生まれた年号の欄クリックしてみてね
+          </p>
+        </div>
+
+        <div class="hero__card">
+          <p class="hero__card-label">対応元号</p>
+          <div class="hero__era-list">
+            <button class="era-button" type="button" data-era="reiwa">令和</button>
+            <button class="era-button" type="button" data-era="heisei">平成</button>
+            <button class="era-button" type="button" data-era="showa">昭和</button>
+            <button class="era-button" type="button" data-era="taisho">大正</button>
+            <button class="era-button" type="button" data-era="meiji">明治</button>
+          </div>
+          <div id="era-period" class="era-period" aria-live="polite"></div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel panel--feature">
+          <div class="panel__heading">
+            <h2>日付をすぐ変換</h2>
+          </div>
+
+          <div class="converter-grid">
+            <form id="western-form" class="card form-card">
+              <h3>西暦 → 和暦</h3>
+              <div class="field-group">
+                <label class="field">
+                  <span>年</span>
+                  <input id="western-year" type="number" min="1868" max="2100" placeholder="例: 1998" required />
+                </label>
+                <label class="field">
+                  <span>月</span>
+                  <input id="western-month" type="number" min="1" max="12" placeholder="1-12" required />
+                </label>
+              </div>
+              <label class="field">
+                <span>日</span>
+                <input id="western-day" type="number" min="1" max="31" placeholder="1-31" required />
+              </label>
+              <button type="submit" class="button button--primary">和暦に変換</button>
+              <div id="western-result" class="result-box" aria-live="polite"></div>
+            </form>
+
+            <form id="japanese-form" class="card form-card">
+              <h3>和暦 → 西暦</h3>
+              <div class="field-group">
+                <label class="field">
+                  <span>元号</span>
+                  <select id="era-select" required>
+                    <option value="reiwa">令和</option>
+                    <option value="heisei">平成</option>
+                    <option value="showa">昭和</option>
+                    <option value="taisho">大正</option>
+                    <option value="meiji">明治</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>年</span>
+                  <input id="era-year" type="number" min="1" placeholder="例: 5" required />
+                </label>
+              </div>
+              <div class="field-group">
+                <label class="field">
+                  <span>月</span>
+                  <input id="era-month" type="number" min="1" max="12" placeholder="1-12" required />
+                </label>
+                <label class="field">
+                  <span>日</span>
+                  <input id="era-day" type="number" min="1" max="31" placeholder="1-31" required />
+                </label>
+              </div>
+              <button type="submit" class="button button--primary">西暦に変換</button>
+              <div id="japanese-result" class="result-box" aria-live="polite"></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__heading">
+            <h2>和暦・西暦 早見表</h2>
+            <p class="panel__note">履歴書に便利。自分の生まれた年の欄をクリック。</p>
+          </div>
+
+          <div class="toolbar">
+            <label class="field field--search">
+              <span>絞り込み</span>
+              <input id="table-search" type="search" placeholder="例: 1998 / 平成10 / 令和" />
+            </label>
+            <label class="field">
+              <span>表示件数</span>
+              <select id="range-select">
+                <option value="80">80年分</option>
+                <option value="120" selected>120年分</option>
+                <option value="160">160年分</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-wrap card">
+            <table>
+              <thead>
+                <tr>
+                  <th>西暦</th>
+                  <th>和暦</th>
+                  <th>年齢目安</th>
+                </tr>
+              </thead>
+              <tbody id="lookup-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

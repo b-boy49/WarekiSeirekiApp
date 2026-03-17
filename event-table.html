@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>出来事表 | 生年月日早見表</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero hero--subpage">
+        <div class="hero__copy">
+          <p class="hero__eyebrow">Event Timeline</p>
+          <h1>出来事表</h1>
+          <p id="event-summary" class="hero__lead">
+            生年に応じて、その人が何歳のときに大きな出来事が起きたかを表示します。
+          </p>
+          <a class="button button--secondary hero-back" href="index.html">元のページへ戻る</a>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel">
+          <div class="panel__heading">
+            <p class="panel__eyebrow">Major Events</p>
+            <h2>年齢つき出来事一覧</h2>
+          </div>
+
+          <div class="table-wrap card">
+            <table>
+              <thead>
+                <tr>
+                  <th>年</th>
+                  <th>その人の年齢</th>
+                  <th>出来事</th>
+                </tr>
+              </thead>
+              <tbody id="event-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="event-table.js"></script>
+  </body>
+</html>
