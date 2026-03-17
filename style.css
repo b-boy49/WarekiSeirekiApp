@@ -649,6 +649,8 @@ select {
   font-weight: 700;
   transform: none;
   text-shadow:
+    0 0 2px rgba(62, 20, 12, 0.22),
+    0 0 12px rgba(107, 39, 23, 0.14),
     0 1px 0 rgba(255, 255, 255, 0.7),
     0 6px 12px rgba(76, 27, 16, 0.1),
     0 16px 24px rgba(76, 27, 16, 0.12);
