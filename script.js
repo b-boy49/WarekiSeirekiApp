@@ -22,8 +22,11 @@ const tableSearch = document.querySelector("#table-search");
 const rangeSelect = document.querySelector("#range-select");
 const eraButtons = Array.from(document.querySelectorAll(".era-button"));
 const eraPeriod = document.querySelector("#era-period");
+const mobilePickerQuery = window.matchMedia("(max-width: 640px)");
+const numberInputs = [westernYearInput, westernMonthInput, westernDayInput, eraYearInput, eraMonthInput, eraDayInput];
 
 const today = new Date();
+let activeMobilePicker = null;
 
 function getSeasonFromMonth(month) {
   if (month >= 3 && month <= 5) {
@@ -109,6 +112,154 @@ function getWesternDateFromEra(eraKey, year, month, day) {
   }
 
   return { date: normalized, era };
+}
+
+function isMobilePickerEnabled() {
+  return mobilePickerQuery.matches;
+}
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month, 0).getDate();
+}
+
+function getMaxEraYear(eraKey) {
+  const era = getEraByKey(eraKey);
+  if (!era) {
+    return 1;
+  }
+
+  const eraEnd = era.end ?? today;
+  return eraEnd.getFullYear() - era.start.getFullYear() + 1;
+}
+
+function getApproxWesternYearForEraInput() {
+  const era = getEraByKey(eraSelect.value);
+  const eraYear = Number(eraYearInput.value) || 1;
+  return era ? era.start.getFullYear() + eraYear - 1 : today.getFullYear();
+}
+
+function getOptionsForInput(input) {
+  if (input === westernYearInput) {
+    return Array.from({ length: 2100 - 1868 + 1 }, (_, index) => 2100 - index);
+  }
+
+  if (input === westernMonthInput || input === eraMonthInput) {
+    return Array.from({ length: 12 }, (_, index) => index + 1);
+  }
+
+  if (input === westernDayInput) {
+    const year = Number(westernYearInput.value) || today.getFullYear();
+    const month = Number(westernMonthInput.value) || today.getMonth() + 1;
+    return Array.from({ length: getDaysInMonth(year, month) }, (_, index) => index + 1);
+  }
+
+  if (input === eraYearInput) {
+    return Array.from({ length: getMaxEraYear(eraSelect.value) }, (_, index) => index + 1);
+  }
+
+  if (input === eraDayInput) {
+    const westernYear = getApproxWesternYearForEraInput();
+    const month = Number(eraMonthInput.value) || today.getMonth() + 1;
+    return Array.from({ length: getDaysInMonth(westernYear, month) }, (_, index) => index + 1);
+  }
+
+  return [];
+}
+
+function closeMobilePicker() {
+  if (!activeMobilePicker) {
+    return;
+  }
+
+  activeMobilePicker.input.classList.remove("mobile-picker-active");
+  activeMobilePicker.field.classList.remove("field--picker-open");
+  activeMobilePicker.picker.remove();
+  activeMobilePicker = null;
+}
+
+function openMobilePicker(input, forceRefresh = false) {
+  if (!isMobilePickerEnabled()) {
+    return;
+  }
+
+  const field = input.closest(".field");
+  if (!field) {
+    return;
+  }
+
+  if (!forceRefresh && activeMobilePicker?.input === input) {
+    return;
+  }
+
+  closeMobilePicker();
+
+  const picker = document.createElement("div");
+  picker.className = "mobile-number-picker";
+  picker.setAttribute("role", "listbox");
+
+  const currentValue = Number(input.value);
+  const options = getOptionsForInput(input);
+
+  options.forEach((value) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "mobile-number-picker__option";
+    option.textContent = String(value);
+    option.dataset.value = String(value);
+
+    if (value === currentValue) {
+      option.classList.add("is-selected");
+    }
+
+    option.addEventListener("click", () => {
+      input.value = String(value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      closeMobilePicker();
+    });
+
+    picker.append(option);
+  });
+
+  field.append(picker);
+  field.classList.add("field--picker-open");
+  input.classList.add("mobile-picker-active");
+  activeMobilePicker = { input, field, picker };
+
+  requestAnimationFrame(() => {
+    picker.classList.add("is-open");
+    picker.querySelector(".is-selected")?.scrollIntoView({ block: "center" });
+  });
+}
+
+function syncMobilePickerMode() {
+  const enableMobilePicker = isMobilePickerEnabled();
+
+  numberInputs.forEach((input) => {
+    input.readOnly = enableMobilePicker;
+    input.inputMode = enableMobilePicker ? "none" : "numeric";
+  });
+
+  if (!enableMobilePicker) {
+    closeMobilePicker();
+  }
+}
+
+function attachMobilePicker(input) {
+  input.addEventListener("focus", () => {
+    if (isMobilePickerEnabled()) {
+      openMobilePicker(input);
+    }
+  });
+
+  input.addEventListener("click", (event) => {
+    if (!isMobilePickerEnabled()) {
+      return;
+    }
+
+    event.preventDefault();
+    openMobilePicker(input);
+  });
 }
 
 function setResult(element, title, message, isError = false) {
@@ -312,13 +463,55 @@ eraButtons.forEach((button) => {
   });
 });
 
+document.addEventListener("pointerdown", (event) => {
+  if (!activeMobilePicker) {
+    return;
+  }
+
+  if (!activeMobilePicker.field.contains(event.target)) {
+    closeMobilePicker();
+  }
+});
+
+mobilePickerQuery.addEventListener("change", syncMobilePickerMode);
+
+numberInputs.forEach(attachMobilePicker);
+
 tableSearch.addEventListener("input", renderLookupTable);
 rangeSelect.addEventListener("change", renderLookupTable);
 westernMonthInput.addEventListener("input", () => {
   applySeason(Number(westernMonthInput.value) || today.getMonth() + 1);
+
+  if (activeMobilePicker?.input === westernDayInput) {
+    openMobilePicker(westernDayInput, true);
+  }
 });
 eraMonthInput.addEventListener("input", () => {
   applySeason(Number(eraMonthInput.value) || today.getMonth() + 1);
+
+  if (activeMobilePicker?.input === eraDayInput) {
+    openMobilePicker(eraDayInput, true);
+  }
+});
+westernYearInput.addEventListener("input", () => {
+  if (activeMobilePicker?.input === westernDayInput) {
+    openMobilePicker(westernDayInput, true);
+  }
+});
+eraYearInput.addEventListener("input", () => {
+  if (activeMobilePicker?.input === eraDayInput) {
+    openMobilePicker(eraDayInput, true);
+  }
+});
+eraSelect.addEventListener("change", () => {
+  if (activeMobilePicker?.input === eraYearInput) {
+    openMobilePicker(eraYearInput, true);
+    return;
+  }
+
+  if (activeMobilePicker?.input === eraDayInput) {
+    openMobilePicker(eraDayInput, true);
+  }
 });
 
 setupWheelNumberInput(westernYearInput);
@@ -342,3 +535,4 @@ setResult(japaneseResult, "使い方", "和暦の年・月・日を入力、ま�
 applySeason(today.getMonth() + 1);
 renderEraPeriod("reiwa");
 renderLookupTable();
+syncMobilePickerMode();
